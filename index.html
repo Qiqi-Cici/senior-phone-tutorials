@@ -1246,5 +1246,36 @@ document.addEventListener('submit',function(){setTimeout(save,80)},true);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(restore,150)});else setTimeout(restore,150);
 })();
 </script>
+
+<script>
+/* v5 fixes from peer feedback @nikish (progress % rounding, no way home) */
+(function(){
+  function fixPercent(){
+    var boxes=document.querySelectorAll('input[type="checkbox"][id]');
+    if(!boxes.length) return;
+    var done=0; boxes.forEach(function(b){ if(b.checked) done+=1; });
+    var pct = done===0 ? 0 : Math.max(1, Math.ceil(done/boxes.length*100));
+    document.querySelectorAll('body *').forEach(function(el){
+      if(el.children.length===0 && /已完成\s*\d+%/.test(el.textContent||'')){
+        el.textContent = el.textContent.replace(/已完成\s*\d+%/, '已完成 '+done+'/'+boxes.length+' 步（'+pct+'%）');
+      }
+    });
+  }
+  var btn=document.createElement('button');
+  btn.type='button'; btn.textContent='🏠 回首页';
+  btn.setAttribute('aria-label','回到首页');
+  btn.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;padding:14px 20px;font-size:20px;font-weight:700;border-radius:999px;border:3px solid #14532d;background:#16a34a;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;display:none';
+  btn.addEventListener('click',function(){
+    var home=document.querySelector('a[href="#"],a[href="#top"],[data-nav="home"],header a,nav a');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(home && home.getAttribute('href') && home.getAttribute('href').charAt(0)==='#'){ home.click(); }
+  });
+  function toggle(){ btn.style.display = window.scrollY>600 ? 'block' : 'none'; }
+  document.addEventListener('DOMContentLoaded',function(){ document.body.appendChild(btn); toggle(); fixPercent(); });
+  window.addEventListener('scroll',toggle,{passive:true});
+  document.addEventListener('change',function(){ setTimeout(fixPercent,60); },true);
+  setInterval(fixPercent,2000);
+})();
+</script>
 </body>
 </html>
