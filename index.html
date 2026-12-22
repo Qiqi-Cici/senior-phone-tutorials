@@ -1379,5 +1379,21 @@
   })();
 })();
 </script>
+<script>
+(function(){
+  function openAbout(){
+    if(location.hash==="#about-en"){
+      var d=document.getElementById("about-en");
+      if(d){ d.open=true; }
+    }
+  }
+  window.addEventListener("hashchange",openAbout);
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href="#about-en"]');
+    if(a){ var d=document.getElementById("about-en"); if(d) d.open=true; }
+  });
+  openAbout();
+})();
+</script>
 </body>
 </html>
